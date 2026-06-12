@@ -1,0 +1,261 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #111113;
+  --panel: #1a1b1f;
+  --panel-strong: #22242a;
+  --line: #343741;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --soft: #d4d4d8;
+  --green: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.16);
+  --blue: #60a5fa;
+  --blue-soft: rgba(96, 165, 250, 0.16);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --red: #fb7185;
+  --red-soft: rgba(251, 113, 133, 0.16);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 220px;
+  min-height: 100vh;
+  padding: 12px;
+  background:
+    radial-gradient(circle at top right, rgba(96, 165, 250, 0.13), transparent 34%),
+    linear-gradient(180deg, #17181c 0%, var(--bg) 42%);
+}
+
+.hero,
+.source-card,
+.settings {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(26, 27, 31, 0.88);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+}
+
+.eyebrow,
+.label,
+.input-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.node {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  max-width: 96px;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.status-native {
+  background: var(--green-soft);
+  color: #86efac;
+}
+
+.status-browser,
+.status-pending {
+  background: var(--amber-soft);
+  color: #fde68a;
+}
+
+.status-error {
+  background: var(--red-soft);
+  color: #fecdd3;
+}
+
+.source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.source-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.position {
+  border-radius: 6px;
+  background: var(--blue-soft);
+  color: #bfdbfe;
+  padding: 3px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+}
+
+.file {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+.message {
+  min-height: 17px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+button,
+input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  min-height: 32px;
+  background: var(--panel-strong);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: rgba(96, 165, 250, 0.72);
+  background: #2a2d35;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.open-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 0;
+  background: linear-gradient(135deg, #2563eb, #14b8a6);
+  color: white;
+  font-weight: 800;
+  box-shadow: 0 12px 26px rgba(20, 184, 166, 0.24);
+}
+
+.open-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #0d9488);
+}
+
+.open-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+input {
+  min-height: 28px;
+  padding: 5px 7px;
+  background: #101114;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.settings {
+  padding: 10px 12px;
+}
+
+.settings[open] {
+  display: grid;
+  gap: 8px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.input-label {
+  display: block;
+  margin-top: 2px;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f5f5f4;
+    --panel: #ffffff;
+    --panel-strong: #f4f4f5;
+    --line: #d4d4d8;
+    --text: #18181b;
+    --muted: #71717a;
+    --soft: #27272a;
+  }
+
+  .panel {
+    background:
+      radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 34%),
+      linear-gradient(180deg, #fafafa 0%, var(--bg) 48%);
+  }
+
+  .hero,
+  .source-card,
+  .settings {
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 26px rgba(24, 24, 27, 0.08);
+  }
+
+  input {
+    background: #ffffff;
+  }
+}

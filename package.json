@@ -1,0 +1,47 @@
+{
+  "name": "chrome-ide-trace",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Chrome DevTools extension and Vite plugin for opening Ionic Vue DOM nodes in an IDE.",
+  "bin": {
+    "chrome-ide-trace": "bin/chrome-ide-trace.js"
+  },
+  "exports": {
+    "./vite": {
+      "types": "./dist/src/vite-plugin.d.ts",
+      "import": "./dist/src/vite-plugin.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "bin",
+    "scripts",
+    "native/ide-trace-host.js",
+    "native/ide-trace-host-launcher.c",
+    "extension",
+    "README.md",
+    "PRIVACY.md",
+    "docs/chrome-web-store.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "icons": "node scripts/generate-extension-icons.mjs",
+    "package:extension": "npm run build && npm run icons && node scripts/package-extension.mjs",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@vue/compiler-dom": "^3.5.0",
+    "@vue/compiler-sfc": "^3.5.0",
+    "vite": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.4",
+    "@types/node": "^24.0.0",
+    "@vue/compiler-dom": "^3.5.0",
+    "@vue/compiler-sfc": "^3.5.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

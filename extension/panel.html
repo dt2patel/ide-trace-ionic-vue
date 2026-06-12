@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>IDE Trace</title>
+    <link rel="stylesheet" href="panel.css">
+  </head>
+  <body>
+    <main class="panel">
+      <header class="hero">
+        <div>
+          <div class="eyebrow">IDE Trace</div>
+          <div id="node" class="node">No traced element selected</div>
+        </div>
+        <div id="opener-status" class="status status-pending">Checking</div>
+      </header>
+
+      <section class="source-card">
+        <div class="source-header">
+          <span class="label">Vue source</span>
+          <span id="position" class="position">--</span>
+        </div>
+        <div id="file" class="file">Select a traced element in Elements.</div>
+        <div id="message" class="message"></div>
+      </section>
+
+      <button id="open" class="open-button" type="button" disabled>
+        <span class="open-icon">↗</span>
+        <span>Open in IDE</span>
+      </button>
+
+      <details class="settings">
+        <summary>Opener</summary>
+        <label class="input-label" for="url-template">URL template</label>
+        <input id="url-template" type="text" spellcheck="false" autocomplete="off">
+        <div class="button-row">
+          <button id="use-antigravity" type="button">Antigravity</button>
+          <button id="use-vscode" type="button">VS Code</button>
+        </div>
+      </details>
+    </main>
+
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>
