@@ -117,9 +117,9 @@ async function openCurrentTrace() {
     elements.open.disabled = true;
     elements.message.textContent = 'Opening...';
     const result = await sendRuntimeMessage({ type: 'OPEN_TRACE', trace: currentTrace });
-    elements.message.textContent = result.method === 'native'
-      ? 'Opened through native host.'
-      : 'Opened through browser fallback.';
+    elements.message.textContent = result.method === 'server'
+      ? 'Opened through app server.'
+      : 'Opened through native host.';
     await refreshOpenStatus();
   } catch (error) {
     elements.message.textContent = error instanceof Error ? error.message : String(error);
@@ -148,6 +148,12 @@ async function refreshOpenStatus() {
   }));
 
   elements.openerStatus.classList.remove('status-native', 'status-browser', 'status-pending', 'status-error');
+
+  if (status.server) {
+    elements.openerStatus.textContent = 'Server';
+    elements.openerStatus.classList.add('status-native');
+    return;
+  }
 
   if (status.native) {
     elements.openerStatus.textContent = 'Native';

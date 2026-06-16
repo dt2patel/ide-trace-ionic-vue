@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annotateVueSfc } from '../src/vite-plugin';
+import { annotateVueSfc, resolveIdeTraceOpenServerOptions } from '../src/vite-plugin';
 
 describe('annotateVueSfc', () => {
   it('adds source attributes to Ionic Vue template elements', () => {
@@ -58,5 +58,21 @@ const count = 1;
 `;
 
     expect(annotateVueSfc(source, '/workspace/src/stores/count.vue')).toBe(source);
+  });
+});
+
+describe('resolveIdeTraceOpenServerOptions', () => {
+  it('starts the shared IDE opener server by default while tracing is enabled', () => {
+    expect(resolveIdeTraceOpenServerOptions({})).toEqual({});
+  });
+
+  it('does not start the opener server when tracing is disabled', () => {
+    expect(resolveIdeTraceOpenServerOptions({ enabled: false })).toBeNull();
+  });
+
+  it('allows apps to disable or configure the opener server explicitly', () => {
+    expect(resolveIdeTraceOpenServerOptions({ openServer: false })).toBeNull();
+    expect(resolveIdeTraceOpenServerOptions({ openServer: { enabled: false } })).toBeNull();
+    expect(resolveIdeTraceOpenServerOptions({ openServer: { port: 51205 } })).toEqual({ port: 51205 });
   });
 });

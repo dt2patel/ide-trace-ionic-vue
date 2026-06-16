@@ -2,12 +2,14 @@ import { baseParse, NodeTypes, type ElementNode, type RootNode, type TemplateChi
 import { parse as parseSfc } from '@vue/compiler-sfc';
 import path from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
+import { ensureIdeTraceOpenServer, type IdeTraceOpenServerOptions } from './open-server-daemon.js';
 
 export interface IdeTraceVueOptions {
   enabled?: boolean;
   include?: RegExp | ((file: string) => boolean);
   exclude?: RegExp | ((file: string) => boolean);
   attributePrefix?: string;
+  openServer?: boolean | IdeTraceOpenServerOptions;
 }
 
 interface AnnotationOptions {
@@ -30,6 +32,17 @@ export function ideTraceVue(options: IdeTraceVueOptions = {}): Plugin {
     apply: 'serve',
     configResolved(resolvedConfig) {
       config = resolvedConfig;
+    },
+    async configureServer(server) {
+      const openServerOptions = resolveIdeTraceOpenServerOptions(options);
+      if (!openServerOptions) return;
+
+      try {
+        const result = await ensureIdeTraceOpenServer(openServerOptions);
+        server.config.logger.info(`IDE Trace opener ${result.started ? 'started' : 'ready'} at ${result.url}`);
+      } catch (error) {
+        server.config.logger.warn(`IDE Trace opener could not start: ${error instanceof Error ? error.message : String(error)}`);
+      }
     },
     transform(code, id) {
       if (options.enabled === false) return null;
@@ -145,6 +158,13 @@ function matches(matcher: RegExp | ((file: string) => boolean) | undefined, file
   if (!matcher) return defaultValue;
   if (matcher instanceof RegExp) return matcher.test(file);
   return matcher(file);
+}
+
+export function resolveIdeTraceOpenServerOptions(options: IdeTraceVueOptions): IdeTraceOpenServerOptions | null {
+  if (options.enabled === false || options.openServer === false) return null;
+  if (typeof options.openServer === 'object' && options.openServer.enabled === false) return null;
+  if (options.openServer === true || options.openServer === undefined) return {};
+  return options.openServer;
 }
 
 export default ideTraceVue;

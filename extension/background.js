@@ -1,4 +1,8 @@
-import { createOpenUrl, DEFAULT_OPEN_URL_TEMPLATE } from './shared/source-url.js';
+import {
+  getOpenStatus as getSharedOpenStatus,
+  openTraceInEditor as openSharedTraceInEditor
+} from './shared/open-trace.js';
+import { DEFAULT_OPEN_URL_TEMPLATE } from './shared/source-url.js';
 
 const MENU_ID = 'open-ionic-vue-source';
 const NATIVE_HOST = 'com.adityapatel.ide_trace';
@@ -48,33 +52,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 async function openTraceInEditor(trace) {
   const settings = await chrome.storage.sync.get({ urlTemplate: DEFAULT_OPEN_URL_TEMPLATE });
-  const url = createOpenUrl(trace, {
-    urlTemplate: settings.urlTemplate || DEFAULT_OPEN_URL_TEMPLATE
-  });
 
-  try {
-    await sendNativeMessage({ type: 'OPEN_URL', url });
-    return { ok: true, method: 'native', url };
-  } catch (nativeError) {
-    return {
-      ok: false,
-      method: 'native',
-      url,
-      error: nativeError instanceof Error ? nativeError.message : String(nativeError)
-    };
-  }
+  return openSharedTraceInEditor(trace, {
+    urlTemplate: settings.urlTemplate || DEFAULT_OPEN_URL_TEMPLATE,
+    sendNativeMessage
+  });
 }
 
 async function getOpenStatus() {
-  try {
-    await sendNativeMessage({ type: 'PING' });
-    return { native: true };
-  } catch (error) {
-    return {
-      native: false,
-      error: error instanceof Error ? error.message : String(error)
-    };
-  }
+  return getSharedOpenStatus({ sendNativeMessage });
 }
 
 function sendNativeMessage(message) {

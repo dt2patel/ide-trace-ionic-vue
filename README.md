@@ -2,13 +2,13 @@
 
 Open a DOM node from a local Ionic Vue app directly in Antigravity IDE.
 
-Chrome IDE Trace has three pieces that work together:
+Chrome IDE Trace has two required pieces that work together:
 
 - A Chrome DevTools extension.
-- A Vite plugin that adds source-location attributes to local Vue template DOM.
-- A local native host that opens your editor from Chrome.
+- A Vite plugin that adds source-location attributes to local Vue template DOM and starts a localhost editor opener during app development.
+- An optional local native host fallback for older setups.
 
-The Chrome extension alone is not enough. You also need to install the local native host and add the Vite plugin to the app you are developing.
+The Chrome extension alone is not enough. Add the Vite plugin to the app you are developing; when the app starts, the plugin starts one shared local opener server for all running apps.
 
 ## User
 
@@ -30,29 +30,9 @@ Install IDE Trace for Ionic Vue from the Chrome Web Store:
 https://chromewebstore.google.com/detail/ide-trace-for-ionic-vue/icannpjhphghchiodhpcbjfoibjahhal
 ```
 
-After Chrome says the extension is installed, keep going. The extension will not do anything useful until the local native host and Vite plugin are also installed.
+After Chrome says the extension is installed, keep going. The extension will not do anything useful until the Vite plugin is installed in the app you are developing.
 
-### 2. Install the local native host
-
-Open Terminal and run:
-
-```bash
-npx chrome-ide-trace install-native-host icannpjhphghchiodhpcbjfoibjahhal
-```
-
-This lets Chrome open your local editor without asking for permission every time.
-
-The installer should print something like:
-
-```text
-Installed com.adityapatel.ide_trace
-Native host: /Users/you/Library/Application Support/IDE Trace/native-host
-Extension IDs: icannpjhphghchiodhpcbjfoibjahhal
-```
-
-If this command fails, make sure Node.js and npm are installed, then run it again.
-
-### 3. Install the Vite plugin in your app
+### 2. Install the Vite plugin in your app
 
 Go to the app you want to inspect:
 
@@ -83,7 +63,7 @@ export default defineConfig({
 
 The order matters. `ideTraceVue()` must be before `vue()`.
 
-### 4. Start your app
+### 3. Start your app
 
 Run your normal Vite dev command:
 
@@ -98,7 +78,9 @@ http://localhost:5173
 http://localhost:8100
 ```
 
-### 5. Open a DOM node in your editor
+When Vite starts, `ideTraceVue()` also ensures the IDE Trace opener is running at `http://127.0.0.1:51204`. If multiple apps are running, they reuse that same opener server instead of starting one per app.
+
+### 4. Open a DOM node in your editor
 
 1. Open your local app in Chrome.
 2. Open Chrome DevTools.
@@ -109,7 +91,7 @@ http://localhost:8100
 
 You can also right-click inside the page and choose `Open source in IDE` when the clicked element has trace data.
 
-### 6. Choose your editor
+### 5. Choose your editor
 
 The default editor URL opens Antigravity:
 
@@ -129,7 +111,18 @@ vscode://file/{encodedFile}:{line}:{column}
 - Make sure your app is running through the Vite dev server.
 - Make sure `ideTraceVue()` is before `vue()` in `vite.config.ts`.
 - Refresh the app page after changing `vite.config.ts`.
+- Check `http://127.0.0.1:51204/__ide_trace/status`; it should return `{"ok":true,"service":"chrome-ide-trace-open-server"}` while a traced app dev server is running.
 - In DevTools, select an element from your Vue app, not the browser's own DevTools UI.
+
+### Optional native host fallback
+
+The app-started opener server is the default path. If you still want Chrome native messaging as a fallback, run:
+
+```bash
+npx chrome-ide-trace install-native-host icannpjhphghchiodhpcbjfoibjahhal
+```
+
+The extension will try the app-started opener first, then the native host.
 
 ## Contributor
 
@@ -151,7 +144,7 @@ npm run build
 3. Click `Load unpacked`.
 4. Select this repository's `extension` directory.
 
-### Install the native host for the local extension
+### Optional: install the native host for the local extension
 
 After the unpacked extension is loaded, run:
 
@@ -161,7 +154,7 @@ node scripts/install-native-host.mjs
 
 The local installer can detect the unpacked extension ID from Chrome preferences.
 
-The installer writes the Chrome native messaging manifest and copies the host to:
+The app-started opener server works without this step. The installer writes the Chrome native messaging manifest and copies the host to:
 
 ```text
 ~/Library/Application Support/IDE Trace/native-host
@@ -188,5 +181,6 @@ npm test
 Browser DOM does not reliably preserve the original Vue SFC template line by itself, especially after component compilation and Ionic custom elements. The Vite plugin adds dev-only `data-ide-trace-*` attributes, and the Chrome extension reads those attributes from the selected node or nearest traced ancestor.
 
 - The extension looks for the nearest ancestor with `data-ide-trace-file`, so selecting text nodes or Ionic shadow DOM internals can still resolve to the owning Vue template element.
+- The Vite plugin starts a shared localhost opener server in dev mode. The server only listens on `127.0.0.1` and only opens approved editor URL protocols.
 - If a selected node has no trace, confirm the app is running through Vite dev server with `ideTraceVue()` before `vue()` in the plugin list.
 - This is intended for local development only. Do not enable the Vite plugin in production builds.
