@@ -16,7 +16,7 @@ describe('Chrome Web Store manifest readiness', () => {
   });
 
   it('keeps permissions scoped to the extension purpose', () => {
-    expect(manifest.permissions).toEqual(['contextMenus', 'nativeMessaging', 'storage']);
+    expect(manifest.permissions).toEqual(['contextMenus', 'storage']);
     expect(manifest.host_permissions || []).not.toContain('<all_urls>');
   });
 

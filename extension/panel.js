@@ -116,10 +116,8 @@ async function openCurrentTrace() {
   try {
     elements.open.disabled = true;
     elements.message.textContent = 'Opening...';
-    const result = await sendRuntimeMessage({ type: 'OPEN_TRACE', trace: currentTrace });
-    elements.message.textContent = result.method === 'server'
-      ? 'Opened through app server.'
-      : 'Opened through native host.';
+    await sendRuntimeMessage({ type: 'OPEN_TRACE', trace: currentTrace });
+    elements.message.textContent = 'Opened in IDE.';
     await refreshOpenStatus();
   } catch (error) {
     elements.message.textContent = error instanceof Error ? error.message : String(error);
@@ -143,26 +141,20 @@ function readSettings() {
 
 async function refreshOpenStatus() {
   const status = await sendRuntimeMessage({ type: 'GET_OPEN_STATUS' }).catch((error) => ({
-    native: false,
+    server: false,
     error: error instanceof Error ? error.message : String(error)
   }));
 
-  elements.openerStatus.classList.remove('status-native', 'status-browser', 'status-pending', 'status-error');
+  elements.openerStatus.classList.remove('status-ok', 'status-pending', 'status-error');
 
   if (status.server) {
-    elements.openerStatus.textContent = 'Server';
-    elements.openerStatus.classList.add('status-native');
+    elements.openerStatus.textContent = 'Connected';
+    elements.openerStatus.classList.add('status-ok');
     return;
   }
 
-  if (status.native) {
-    elements.openerStatus.textContent = 'Native';
-    elements.openerStatus.classList.add('status-native');
-    return;
-  }
-
-  elements.openerStatus.textContent = 'Browser';
-  elements.openerStatus.classList.add('status-browser');
+  elements.openerStatus.textContent = 'Offline';
+  elements.openerStatus.classList.add('status-error');
 }
 
 function evalInInspectedWindow(expression) {

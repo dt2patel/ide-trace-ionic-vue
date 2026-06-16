@@ -15,7 +15,7 @@ Those attributes can contain local source file paths, line numbers, and column n
 
 ## What Stays Local
 
-Source paths and editor URLs stay on the local machine. The extension sends them only to the registered native messaging host, which opens the local editor URL.
+Source paths and editor URLs stay on the local machine. The extension sends them only to the localhost opener server started by the Vite plugin, which opens the local editor URL.
 
 ## Storage
 
@@ -23,18 +23,4 @@ The extension uses Chrome storage only for the editor URL template, such as:
 
 ```text
 antigravity-ide://file/{encodedFile}:{line}:{column}
-```
-
-## Native Host Logging
-
-Native host diagnostic logging is off by default. When enabled manually, logs are written locally to:
-
-```text
-~/Library/Logs/IDE Trace/native-host.log
-```
-
-Enable diagnostic logging by setting `IDE_TRACE_NATIVE_LOG=1` before running the native host, or by creating this local flag file:
-
-```text
-~/Library/Application Support/IDE Trace/enable-native-host-logging
 ```

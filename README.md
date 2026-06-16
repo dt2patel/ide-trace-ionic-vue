@@ -6,7 +6,6 @@ Chrome IDE Trace has two required pieces that work together:
 
 - A Chrome DevTools extension.
 - A Vite plugin that adds source-location attributes to local Vue template DOM and starts a localhost editor opener during app development.
-- An optional local native host fallback for older setups.
 
 The Chrome extension alone is not enough. Add the Vite plugin to the app you are developing; when the app starts, the plugin starts one shared local opener server for all running apps.
 
@@ -114,16 +113,6 @@ vscode://file/{encodedFile}:{line}:{column}
 - Check `http://127.0.0.1:51204/__ide_trace/status`; it should return `{"ok":true,"service":"chrome-ide-trace-open-server"}` while a traced app dev server is running.
 - In DevTools, select an element from your Vue app, not the browser's own DevTools UI.
 
-### Optional native host fallback
-
-The app-started opener server is the default path. If you still want Chrome native messaging as a fallback, run:
-
-```bash
-npx chrome-ide-trace install-native-host icannpjhphghchiodhpcbjfoibjahhal
-```
-
-The extension will try the app-started opener first, then the native host.
-
 ## Contributor
 
 Follow this section if you are working on this repository itself.
@@ -143,22 +132,6 @@ npm run build
 2. Enable Developer mode.
 3. Click `Load unpacked`.
 4. Select this repository's `extension` directory.
-
-### Optional: install the native host for the local extension
-
-After the unpacked extension is loaded, run:
-
-```bash
-node scripts/install-native-host.mjs
-```
-
-The local installer can detect the unpacked extension ID from Chrome preferences.
-
-The app-started opener server works without this step. The installer writes the Chrome native messaging manifest and copies the host to:
-
-```text
-~/Library/Application Support/IDE Trace/native-host
-```
 
 ### Package the Chrome Web Store extension
 
