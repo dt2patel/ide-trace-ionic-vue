@@ -23,24 +23,18 @@ npm run package:extension
 The package is written to:
 
 ```text
-release/chrome-ide-trace-0.1.0-chrome-web-store.zip
+release/chrome-ide-trace-0.1.1-chrome-web-store.zip
 ```
 
-Only files under `extension/` are included in the Chrome Web Store package. The native host and Vite plugin are installed from npm.
+Only files under `extension/` are included in the Chrome Web Store package. The Vite plugin and app-started opener server are installed from npm.
 
 ## First Submission
 
 1. Register or open the Chrome Web Store developer account.
-2. Upload `release/chrome-ide-trace-0.1.0-chrome-web-store.zip`.
+2. Upload `release/chrome-ide-trace-0.1.1-chrome-web-store.zip`.
 3. Use unlisted or trusted testers for the first submission.
 4. Copy the final Chrome extension ID from the Developer Dashboard.
-5. Install the native host for that ID:
-
-```bash
-npx chrome-ide-trace install-native-host <chrome-extension-id>
-```
-
-The Web Store cannot install the local native messaging host by itself, so users install it with the npm binary.
+5. Verify the packaged extension can open a traced local app through the plugin-started opener server.
 
 ## Listing Draft
 
@@ -67,14 +61,13 @@ Detailed description:
 ```text
 IDE Trace connects Chrome DevTools Elements inspection to local Ionic Vue source files.
 
-When your Vite dev server uses the IDE Trace Vue plugin, Vue SFC template nodes are annotated with source file, line, and column metadata. The Chrome DevTools sidebar reads that metadata from the selected DOM node or nearest traced ancestor and opens the matching source location in Antigravity or VS Code through a local native messaging host.
+When your Vite dev server uses the IDE Trace Vue plugin, Vue SFC template nodes are annotated with source file, line, and column metadata. The plugin also starts one shared localhost opener server during development. The Chrome DevTools sidebar reads metadata from the selected DOM node or nearest traced ancestor and opens the matching source location in Antigravity or VS Code through that local app-started opener.
 
 Use it for local development when inspecting rendered Ionic Vue markup and jumping directly to the template that generated it.
 
 Requires:
 - A local Ionic Vue or Vue app running through Vite
 - The IDE Trace Vite plugin installed in the app
-- The IDE Trace native host installed locally
 
 No browsing data is collected or transmitted.
 ```
@@ -90,7 +83,7 @@ Open annotated local Vue development DOM nodes in a local code editor.
 Data handling:
 
 ```text
-The extension reads source-location attributes from localhost development pages and sends them only to a local native messaging host to open the user's editor. It does not collect, transmit, sell, or share user data.
+The extension reads source-location attributes from localhost development pages and sends them only to a localhost opener started by the user's Vite dev server, with native messaging kept as an optional fallback. It does not collect, transmit, sell, or share user data.
 ```
 
 Permission justifications:
@@ -98,7 +91,7 @@ Permission justifications:
 ```text
 contextMenus: Adds an "Open source in IDE" command for right-clicked traced DOM nodes.
 
-nativeMessaging: Sends local source-location editor URLs to the installed native host so Chrome can open Antigravity or VS Code without repeated browser confirmation dialogs.
+nativeMessaging: Keeps compatibility with the optional native-host fallback for users who already installed it.
 
 storage: Saves the user's editor URL template.
 
@@ -115,11 +108,10 @@ The extension does not execute remotely hosted code. All extension JavaScript an
 
 ```text
 1. Install the submitted extension package.
-2. Install the native host:
-   npx chrome-ide-trace install-native-host <extension-id>
-3. In a local Vite Vue app, install chrome-ide-trace as a dev dependency.
-4. Add ideTraceVue() before vue() in vite.config.ts.
-5. Start the Vite dev server and open the app at http://localhost:<port>.
+2. In a local Vite Vue app, install chrome-ide-trace as a dev dependency.
+3. Add ideTraceVue() before vue() in vite.config.ts.
+4. Start the Vite dev server and open the app at http://localhost:<port>.
+5. Confirm http://127.0.0.1:51204/__ide_trace/status returns ok.
 6. Open Chrome DevTools > Elements.
 7. Select an annotated DOM node.
 8. Open the IDE Trace sidebar.
@@ -133,6 +125,5 @@ The extension does not execute remotely hosted code. All extension JavaScript an
 - Run `npm run package:extension`.
 - Confirm `extension/manifest.json` has no `<all_urls>` host permission.
 - Confirm the package zip contains no source repo files outside `extension/`.
-- Confirm native host logs are off by default.
+- Confirm the opener server listens only on 127.0.0.1.
 - Publish as unlisted or trusted-testers first.
-- After the Web Store ID is final, document the exact native-host installer command for that ID.
