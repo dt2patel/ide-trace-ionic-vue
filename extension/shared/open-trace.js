@@ -10,44 +10,31 @@ export async function openTraceInEditor(trace, options = {}) {
     urlTemplate: options.urlTemplate || DEFAULT_OPEN_URL_TEMPLATE
   });
   const openWithServer = options.openWithServer || sendOpenServerOpenRequest;
-  const sendNativeMessage = options.sendNativeMessage;
 
   try {
     await openWithServer(url);
     return { ok: true, method: 'server', url };
   } catch (serverError) {
-    try {
-      await sendNativeMessage({ type: 'OPEN_URL', url });
-      return { ok: true, method: 'native', url };
-    } catch (nativeError) {
-      return {
-        ok: false,
-        method: 'server',
-        url,
-        error: `IDE Trace opener unavailable. Server: ${formatError(serverError)}. Native host: ${formatError(nativeError)}.`
-      };
-    }
+    return {
+      ok: false,
+      method: 'server',
+      url,
+      error: `IDE Trace opener unavailable. ${formatError(serverError)}`
+    };
   }
 }
 
 export async function getOpenStatus(options = {}) {
   const pingOpenServer = options.pingOpenServer || sendOpenServerStatusRequest;
-  const sendNativeMessage = options.sendNativeMessage;
 
   try {
     await pingOpenServer();
-    return { server: true, native: false };
+    return { server: true };
   } catch (serverError) {
-    try {
-      await sendNativeMessage({ type: 'PING' });
-      return { server: false, native: true };
-    } catch (nativeError) {
-      return {
-        server: false,
-        native: false,
-        error: `Server: ${formatError(serverError)}. Native host: ${formatError(nativeError)}.`
-      };
-    }
+    return {
+      server: false,
+      error: formatError(serverError)
+    };
   }
 }
 

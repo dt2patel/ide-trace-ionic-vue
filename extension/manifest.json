@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "IDE Trace for Ionic Vue",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Open annotated Ionic Vue DOM nodes in Antigravity IDE or another local editor.",
   "devtools_page": "devtools.html",
   "icons": {
@@ -10,7 +10,7 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["contextMenus", "nativeMessaging", "storage"],
+  "permissions": ["contextMenus", "storage"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

@@ -83,15 +83,13 @@ Open annotated local Vue development DOM nodes in a local code editor.
 Data handling:
 
 ```text
-The extension reads source-location attributes from localhost development pages and sends them only to a localhost opener started by the user's Vite dev server, with native messaging kept as an optional fallback. It does not collect, transmit, sell, or share user data.
+The extension reads source-location attributes from localhost development pages and sends them only to a localhost opener started by the user's Vite dev server. It does not collect, transmit, sell, or share user data.
 ```
 
 Permission justifications:
 
 ```text
 contextMenus: Adds an "Open source in IDE" command for right-clicked traced DOM nodes.
-
-nativeMessaging: Keeps compatibility with the optional native-host fallback for users who already installed it.
 
 storage: Saves the user's editor URL template.
 

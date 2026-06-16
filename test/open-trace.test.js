@@ -8,77 +8,42 @@ const trace = {
 };
 
 describe('openTraceInEditor', () => {
-  it('uses the app-started open server before the native host', async () => {
+  it('opens through the app-started open server', async () => {
     const openedUrls = [];
-    let nativeCalls = 0;
 
     const result = await openTraceInEditor(trace, {
       openWithServer: async (url) => {
         openedUrls.push(url);
-      },
-      sendNativeMessage: async () => {
-        nativeCalls += 1;
       }
     });
 
     expect(result).toMatchObject({ ok: true, method: 'server' });
     expect(openedUrls).toEqual(['antigravity-ide://file/Users/aditya/App.vue:12:1']);
-    expect(nativeCalls).toBe(0);
   });
 
-  it('falls back to the native host when the app-started server is unavailable', async () => {
-    const nativeMessages = [];
-
+  it('reports a clear error when the open server is unavailable', async () => {
     const result = await openTraceInEditor(trace, {
       openWithServer: async () => {
         throw new Error('server offline');
-      },
-      sendNativeMessage: async (message) => {
-        nativeMessages.push(message);
-      }
-    });
-
-    expect(result).toMatchObject({ ok: true, method: 'native' });
-    expect(nativeMessages).toEqual([{
-      type: 'OPEN_URL',
-      url: 'antigravity-ide://file/Users/aditya/App.vue:12:1'
-    }]);
-  });
-
-  it('reports a clear error when neither opener is available', async () => {
-    const result = await openTraceInEditor(trace, {
-      openWithServer: async () => {
-        throw new Error('server offline');
-      },
-      sendNativeMessage: async () => {
-        throw new Error('native host missing');
       }
     });
 
     expect(result.ok).toBe(false);
     expect(result.error).toContain('server offline');
-    expect(result.error).toContain('native host missing');
   });
 });
 
 describe('getOpenStatus', () => {
-  it('checks the app-started server before the native host', async () => {
-    let nativeCalls = 0;
-
+  it('reports the server as available when the ping succeeds', async () => {
     const result = await getOpenStatus({
-      pingOpenServer: async () => true,
-      sendNativeMessage: async () => {
-        nativeCalls += 1;
-      }
+      pingOpenServer: async () => true
     });
 
-    expect(result).toEqual({ server: true, native: false });
-    expect(nativeCalls).toBe(0);
+    expect(result).toEqual({ server: true });
   });
 
   it('does not treat an unrelated localhost response as the IDE Trace server', async () => {
     const originalFetch = globalThis.fetch;
-    let nativeCalls = 0;
 
     globalThis.fetch = async () => new Response(JSON.stringify({
       ok: true,
@@ -91,14 +56,10 @@ describe('getOpenStatus', () => {
     });
 
     try {
-      const result = await getOpenStatus({
-        sendNativeMessage: async () => {
-          nativeCalls += 1;
-        }
-      });
+      const result = await getOpenStatus();
 
-      expect(result).toEqual({ server: false, native: true });
-      expect(nativeCalls).toBe(1);
+      expect(result.server).toBe(false);
+      expect(result.error).toBeTruthy();
     } finally {
       globalThis.fetch = originalFetch;
     }
